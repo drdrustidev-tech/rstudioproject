@@ -1,0 +1,41 @@
+install.packages("tidyverse")
+install.packages("caret")
+install.packages("randomForest")
+
+library(tidyverse)
+library(caret)
+library(randomForest)
+
+set.seed(123)
+
+data <- data.frame(
+  weight = rnorm(100, mean = 60, sd = 10),
+  skin_oily = sample(0:1, 100, replace = TRUE),
+  appetite = sample(1:5, 100, replace = TRUE),
+  sleep_hours = rnorm(100, mean = 7, sd = 1),
+  pulse_rate = rnorm(100, mean = 75, sd = 5),
+  prakruti = sample(c("Vata", "Pitta", "Kapha"), 100, replace = TRUE)
+)
+
+head(data)
+
+
+summary(data)
+str(data)
+
+table(data$prakruti)
+
+set.seed(123)
+
+trainIndex <- createDataPartition(data$prakruti, p = 0.8, list = FALSE)
+train_data <- data[trainIndex, ]
+test_data <- data[-trainIndex, ]
+
+model <- randomForest(prakruti ~ ., data = train_data)
+print(model)
+
+predictions <- predict(model, test_data)
+confusionMatrix(predictions, test_data$prakruti)
+
+importance(model)
+varImpPlot(model)
